@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1280">
+<title>健身训练日记 · 日历</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;background:#ECE8F4;color:#2B2B33;padding:28px 0 64px}
+.page{width:1280px;margin:0 auto;background:#fff;box-shadow:0 4px 18px rgba(60,40,110,.12)}
+.topbar{background:linear-gradient(135deg,#4E3387 0%,#6C4BB3 60%,#8468C9 100%);color:#fff;padding:30px 44px}
+.topbar h1{font-size:30px;letter-spacing:3px;font-weight:700}
+.topbar .sub{margin-top:10px;font-size:14px;opacity:.88;letter-spacing:.5px;line-height:1.8}
+.body{padding:34px 44px 44px}
+.stats{display:flex;gap:18px}
+.stat{flex:1;border:1px solid #E2DBEF;border-top:4px solid #6C4BB3;border-radius:6px;padding:16px 20px 14px;background:#FBFAFD}
+.stat .label{font-size:13px;color:#7A7488;margin-bottom:6px}
+.stat .num{font-size:28px;font-weight:700;color:#4E3387;line-height:1.1}
+.stat .num small{font-size:14px;font-weight:400;color:#8A84A0}
+.stat .extra{font-size:12px;color:#9892AC;margin-top:7px;line-height:1.6}
+.mnav{display:flex;align-items:center;justify-content:center;gap:26px;margin:38px 0 6px}
+.mnav .mlabel{font-size:25px;font-weight:700;color:#4E3387;letter-spacing:2px;min-width:250px;text-align:center}
+.mbtn{width:52px;height:52px;border-radius:50%;border:1.5px solid #C9BEE3;background:#fff;color:#6C4BB3;font-size:28px;line-height:1;cursor:pointer;font-family:inherit;user-select:none;transition:background .15s,color .15s,border-color .15s}
+.mbtn:hover:not(:disabled){background:#6C4BB3;color:#fff;border-color:#6C4BB3}
+.mbtn:disabled{opacity:.25;cursor:default}
+.mhint{font-size:12.5px;color:#A29CBC;text-align:center;margin-bottom:14px}
+.msub{font-size:13px;color:#A29CBC;margin:12px 2px 16px}
+.pane{display:none}
+.pane.active{display:block;animation:fadein .18s ease}
+@keyframes fadein{from{opacity:.25}to{opacity:1}}
+.weekhead,.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
+.weekhead div{text-align:center;font-size:13px;color:#fff;background:#8468C9;padding:8px 0;border-radius:5px;letter-spacing:2px}
+.weekhead div.wend{background:#5B3E96}
+.cal{margin-bottom:6px}
+.day{min-height:122px;border-radius:8px;padding:10px 12px;border:1px solid #E9E4F2;background:#fff;position:relative;display:flex;flex-direction:column}
+.day .dnum{font-size:20px;font-weight:700;color:#4A4560;line-height:1}
+.day .tag{display:inline-block;margin-top:7px;padding:2px 10px;border-radius:11px;font-size:11.5px;font-weight:600;align-self:flex-start;white-space:nowrap}
+.day .title{font-size:13px;font-weight:600;color:#3A3546;margin-top:7px;line-height:1.4}
+.day .desc{font-size:11.5px;color:#8D87A2;margin-top:4px;line-height:1.5}
+.d-out{border:none;background:transparent;min-height:0}
+.d-before{background:#FCFCFD}
+.d-before .dnum{color:#C9C4D6;font-weight:400}
+.d-norec{background:#F6F5F9}
+.d-norec .dnum{color:#8A84A0}
+.d-done{background:linear-gradient(150deg,#5B3E96,#7A5BB8);border-color:#5B3E96}
+.d-done .dnum{color:#fff}
+.d-done .title{color:#fff}
+.d-done .desc{color:#DCD2F0}
+.d-done .tag{background:rgba(255,255,255,.22);color:#fff}
+.d-test{background:#EDF5FA;border-color:#9CC4DE}
+.d-test .dnum{color:#2E6FA3}
+.d-test .title{color:#2E6FA3}
+.d-plan{background:#FFF8EC;border:1.5px dashed #E8B45A}
+.d-plan .dnum{color:#C98A2E}
+.d-plan .title{color:#B4761F}
+.d-plan .desc{color:#C9A468}
+.d-self{background:#EDF7F4;border-color:#7FC4AE}
+.d-self .dnum{color:#2E8B6B}
+.d-self .title{color:#2E8B6B}
+.d-self .desc{color:#5FA892}
+.d-self .tag{background:#D9EFE7;color:#2E8B6B}
+.d-rest{background:#EFF2F6;border-color:#C3CCD9}
+.d-rest .dnum{color:#6B7A90}
+.d-rest .tag{background:#DDE3EC;color:#5A6A80}
+.d-today{box-shadow:0 0 0 2.5px #E8B45A}
+.d-today::after{content:"今天";position:absolute;top:10px;right:10px;font-size:11px;font-weight:700;color:#B4761F;background:#FDEBC8;border-radius:9px;padding:1px 8px}
+.legend{display:flex;gap:22px;flex-wrap:wrap;margin:18px 2px 0;font-size:12.5px;color:#6C6680;align-items:center}
+.sw{display:inline-block;width:15px;height:15px;border-radius:4px;vertical-align:-3px;margin-right:6px}
+h2.sec{font-size:20px;color:#4E3387;border-left:6px solid #6C4BB3;padding-left:13px;margin:42px 0 16px;font-weight:700}
+.log{display:flex;flex-direction:column;gap:12px}
+.card{display:flex;border:1px solid #E9E4F2;border-radius:8px;overflow:hidden}
+.card.zebra{background:#F9F7FC}
+.card .datebox{width:118px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;padding:14px 0}
+.card .datebox .dd{font-size:26px;font-weight:700;line-height:1.1}
+.card .datebox .dw{font-size:12px;opacity:.9;margin-top:3px}
+.c-done{background:linear-gradient(150deg,#5B3E96,#7A5BB8)}
+.c-test{background:#4E86AD}
+.c-plan{background:#D9A24A}
+.c-self{background:#3E9680}
+.card .main{flex:1;padding:13px 20px}
+.card .main .ct{font-size:15px;font-weight:700;color:#3A3546}
+.card .main .ct .pill{display:inline-block;font-size:11.5px;font-weight:600;border-radius:10px;padding:1px 10px;vertical-align:2px;margin-left:8px}
+.p-ok{background:#E1F3E8;color:#2E9E5B}
+.p-info{background:#E9E2F7;color:#5B3E96}
+.p-warn{background:#FCEBD9;color:#C97925}
+.card .main .cd{font-size:13px;color:#6C6680;margin-top:6px;line-height:1.9}
+.card .main .cd b{color:#4E3387}
+.note{background:#F7F5FB;border-left:4px solid #B9A6DC;padding:12px 18px;font-size:13px;color:#5C5670;margin-top:16px;line-height:2;border-radius:0 6px 6px 0}
+.note b{color:#4E3387}
+.src{font-size:12.5px;color:#8D87A2;line-height:2.1;margin-top:36px;border-top:1px dashed #D8D1E8;padding-top:14px}
+.src b{color:#5C5670}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="topbar">
+    <h1>健身训练日记 · 日历</h1>
+    <div class="sub">建立日期：2026-10-28 ｜ 追踪起点：2026-10-21（初始体测 55.4 kg）｜ 目标体重：50.7 kg ｜ 训练方向：减脂为主、下肢增肌</div>
+  </div>
+  <div class="body">
+
+    <div class="stats" id="statsRow"></div>
+
+    <div class="mnav">
+      <button class="mbtn" id="prevBtn" type="button" aria-label="上一月">‹</button>
+      <div class="mlabel" id="monthLabel"></div>
+      <button class="mbtn" id="nextBtn" type="button" aria-label="下一月">›</button>
+    </div>
+    <div class="mhint">点击左右箭头（手机可左右滑动）切换月份 ｜ 每月视图 = 当月月历 + 当月日志明细</div>
+
+    <div id="panes"></div>
+
+    <div class="legend">
+      <span><span class="sw" style="background:#5B3E96"></span>已练（健身课）</span>
+      <span><span class="sw" style="background:#EDF7F4;border:1px solid #7FC4AE"></span>自主训练</span>
+      <span><span class="sw" style="background:#EFF2F6;border:1px solid #C3CCD9"></span>休息日</span>
+      <span><span class="sw" style="background:#EDF5FA;border:1px solid #9CC4DE"></span>体测日</span>
+      <span><span class="sw" style="background:#FFF8EC;border:1.5px dashed #E8B45A"></span>预计课程</span>
+      <span><span class="sw" style="background:#F6F5F9;border:1px solid #E2DBEF"></span>未记录（可补记为休息/自主练）</span>
+      <span><span class="sw" style="background:#fff;border:1px solid #E9E4F2"></span>未来 / 未开始追踪</span>
+    </div>
+
+    <h2 class="sec" id="secTitle">训练日志明细</h2>
+    <div class="log" id="logBox"></div>
+
+    <div class="note">
+      <b>每日打卡方式：</b>把「今天练没练 + 练了什么」发给我，我即更新当日卡片和日志明细；没练就报「休息」，卡片标记为休息日。<br>
+      若当天报了体重，同步更新到《体重维度日历》的体重追踪与三维追踪；跨月时自动追加新月历，用顶部左右箭头切换查看。10-22 / 25 / 26 目前标为「未记录」，如实际是休息日或自主训练，告诉我即可补记。
+    </div>
+
+    <div class="src">
+      <b>数据来源：</b>课程日期为本人提供；初始数据来自乐刻App体测（2026-10-21）与 BC-210 体成分报告（详见《体重维度日历》）。<br>
+      <b>配套文件：</b>《体重维度日历.html》——减肥日历、体测基线、体重追踪、三维追踪的完整数据表，与本日历同步更新。
+    </div>
+
+  </div>
+</div>
+<script src="data.js"></script>
+<script>
+(function(){
+var D = DIARY_DATA;
+
+/* ===== 工具函数 ===== */
+function pad(n){return n<10?'0'+n:''+n;}
+function parseD(s){var p=s.split('-');return {y:+p[0],m:+p[1],d:+p[2]};}
+function md(s){var p=parseD(s);return pad(p.m)+'-'+pad(p.d);}
+function r2(x){return Math.round(x*100)/100;}
+function fmtKg(x){return r2(x).toFixed(2).replace(/0$/,'');}
+function fmtNum2(x){return r2(x).toFixed(2).replace(/0$/,'');}
+function fmtSign2(x){var v=r2(x);return (v>0?'+':v<0?'-':'')+Math.abs(v).toFixed(2).replace(/0$/,'');}
+function fmtJin(x){return Math.round(x*10)/10;}
+function kgOf(w){return w.kg!=null?w.kg:r2(w.jin/2);}
+
+var t=parseD(D.today), s=parseD(D.startDate);
+
+/* ===== 月份列表（起点月至当前月） ===== */
+var months=[];
+for (var y=s.y,m=s.m;;){
+  months.push({y:y,m:m});
+  if (y===t.y&&m===t.m) break;
+  m++; if (m>12){m=1;y++;}
+}
+
+/* ===== 每月统计 ===== */
+var emap={};
+D.trainings.forEach(function(e){emap[e.date]=e;});
+var coachTotal=0,selfTotal=0;
+var perMonth=months.map(function(mm){
+  var c=0,sf=0,rest=[];
+  D.trainings.forEach(function(e){
+    var p=parseD(e.date);
+    if (p.y===mm.y&&p.m===mm.m){
+      if (e.type==='coach'){c++;coachTotal++;}
+      else if (e.type==='self'){sf++;selfTotal++;}
+      else if (e.type==='rest'){rest.push(md(e.date));}
+    }
+  });
+  return {y:mm.y,m:mm.m,c:c,s:sf,rest:rest};
+});
+
+/* ===== 统计卡 ===== */
+var jinWs=D.weights.filter(function(w){return w.jin!=null;});
+var latest=D.weights[D.weights.length-1];
+var curJin=jinWs.length?jinWs[jinWs.length-1]:null;
+var latestKg=kgOf(latest);
+var distExtra = curJin
+  ? '最新 '+fmtKg(latestKg)+' kg（'+md(latest.date)+' 晨称 '+fmtJin(curJin.jin)+' 斤）｜ 较初始 -'+fmtNum2(D.initialKg-latestKg)+' kg'
+  : '最新 '+fmtKg(latestKg)+' kg（2026-10-21 体测）';
+var trainedExtra = perMonth.map(function(p){return p.m+'月 '+(p.c+p.s)+' 天（'+p.c+'节课 + '+p.s+'自主）';}).join(' ｜ ');
+document.getElementById('statsRow').innerHTML =
+  '<div class="stat"><div class="label">累计已练</div><div class="num">'+(coachTotal+selfTotal)+' <small>天</small></div><div class="extra">'+trainedExtra+'</div></div>'
+ +'<div class="stat"><div class="label">健身课进度</div><div class="num">'+coachTotal+' <small>节</small></div><div class="extra">'+D.coachProgressExtra+'</div></div>'
+ +'<div class="stat"><div class="label">初始体重</div><div class="num">55.4 <small>kg</small></div><div class="extra">2026-10-21 乐刻App体测</div></div>'
+ +'<div class="stat"><div class="label">距目标</div><div class="num">'+fmtSign2(D.targetKg-latestKg)+' <small>kg</small></div><div class="extra">'+distExtra+'</div></div>';
+
+/* ===== 月历 pane ===== */
+function dayCell(yy,mm,d){
+  var ds=yy+'-'+pad(mm)+'-'+pad(d);
+  var e=emap[ds];
+  var isToday = ds===D.today;
+  if (ds<D.startDate) return '<div class="day d-before"><div class="dnum">'+d+'</div></div>';
+  var cls='day', tag='', title='', desc='';
+  if (e){
+    if (e.type==='coach'){cls+=' d-done';tag='已练';}
+    else if (e.type==='self'){cls+=' d-self';tag='自主练';}
+    else if (e.type==='test'){cls+=' d-test';tag='体测';}
+    else if (e.type==='rest'){cls+=' d-rest';tag='休息日';}
+    if (e.calTitle) title=e.calTitle;
+    if (e.calDesc) desc=e.calDesc;
+  } else if (ds<=D.today){
+    cls+=' d-norec'; tag='未记录';
+  }
+  if (isToday) cls+=' d-today';
+  return '<div class="'+cls+'"><div class="dnum">'+d+'</div>'
+    +(tag?'<span class="tag">'+tag+'</span>':'')
+    +(title?'<div class="title">'+title+'</div>':'')
+    +(desc?'<div class="desc">'+desc+'</div>':'')
+    +'</div>';
+}
+
+var ph='';
+perMonth.forEach(function(p){
+  var dim=new Date(p.y,p.m,0).getDate();
+  var firstDow=new Date(p.y,p.m-1,1).getDay(); // 0=周日
+  var off=(firstDow+6)%7;                      // 周一为第一列
+  var isCur=(p.y===t.y&&p.m===t.m);
+  var msub = isCur
+    ? p.m+'月已练 '+(p.c+p.s)+' 天（'+p.s+' 自主 + '+p.c+' 教练课）'+(p.rest.length?' · '+p.rest.join(' / ')+' 休息':'')
+    : '全月 '+(p.c+p.s)+' / '+dim+' 天：'+p.c+' 节健身课 + '+p.s+' 次自主训练';
+  ph+='<section class="pane" data-label="'+p.y+'年'+p.m+'月">'
+    +'<div class="msub">'+msub+'</div>'
+    +'<div class="weekhead"><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div class="wend">六</div><div class="wend">日</div></div>'
+    +'<div class="cal">';
+  for (var k=0;k<off;k++) ph+='<div class="day d-out"></div>';
+  for (var d=1;d<=dim;d++) ph+=dayCell(p.y,p.m,d);
+  var padN=(7-(off+dim)%7)%7;
+  for (var k2=0;k2<padN;k2++) ph+='<div class="day d-out"></div>';
+  ph+='</div></section>';
+});
+document.getElementById('panes').innerHTML = ph;
+
+/* ===== 日志明细卡 ===== */
+var lh='';
+D.trainings.forEach(function(e){
+  if (!e.card) return;
+  var dbc = e.type==='coach'?'c-done':e.type==='self'?'c-self':e.type==='test'?'c-test':'';
+  var dbStyle = e.type==='rest'?' style="background:#8A94A6"':'';
+  var dd=parseD(e.date).d;
+  var lines=(e.card.lines||[]).map(function(L){
+    return L[0]?'<b>'+L[0]+'：</b>'+L[1]:L[1];
+  }).join('<br>\n');
+  var pills=(e.card.pills||[]).map(function(p){
+    return '<span class="pill '+p[1]+'">'+p[0]+'</span>';
+  }).join('');
+  lh+='<div class="card"><div class="datebox '+dbc+'"'+dbStyle+'><div class="dd">'+dd+'</div><div class="dw">'+e.card.dw+'</div></div>'
+    +'<div class="main"><div class="ct">'+e.card.title+pills+'</div>'
+    +'<div class="cd">'+lines+(e.card.tail?'<br>\n'+e.card.tail:'')+'</div></div></div>';
+});
+document.getElementById('logBox').innerHTML = lh;
+
+/* ===== 月份切换（箭头/键盘/滑动） ===== */
+var panes = Array.prototype.slice.call(document.querySelectorAll('.pane'));
+var cards = Array.prototype.slice.call(document.querySelectorAll('.log .card'));
+cards.forEach(function(c){
+  var dw = c.querySelector('.dw');
+  var m = dw ? dw.textContent.match(/(\d+)月/) : null;
+  if (m) c.setAttribute('data-m', m[1]);
+});
+var label = document.getElementById('monthLabel');
+var prev = document.getElementById('prevBtn');
+var next = document.getElementById('nextBtn');
+var secH = document.getElementById('secTitle');
+var idx = panes.length - 1;
+for (var i = 0; i < panes.length; i++) { if (panes[i].querySelector('.d-today')) { idx = i; break; } }
+function show(i){
+  idx = i;
+  panes.forEach(function(p, j){ p.classList.toggle('active', j === i); });
+  var lb = panes[i].getAttribute('data-label');
+  label.textContent = lb;
+  var mn = (lb.match(/(\d+)月/) || [])[1] || '';
+  var vis = [];
+  cards.forEach(function(c){
+    var on = c.getAttribute('data-m') === mn;
+    c.style.display = on ? '' : 'none';
+    if (on) vis.push(c);
+  });
+  vis.forEach(function(c, j){ c.classList.toggle('zebra', j % 2 === 1); });
+  if (secH) secH.textContent = (mn ? mn + '月' : '') + '训练日志明细';
+  prev.disabled = (i === 0);
+  next.disabled = (i === panes.length - 1);
+}
+prev.addEventListener('click', function(){ if (idx > 0) show(idx - 1); });
+next.addEventListener('click', function(){ if (idx < panes.length - 1) show(idx + 1); });
+document.addEventListener('keydown', function(e){
+  if (e.key === 'ArrowLeft' && idx > 0) show(idx - 1);
+  if (e.key === 'ArrowRight' && idx < panes.length - 1) show(idx + 1);
+});
+var tx = null;
+document.addEventListener('touchstart', function(e){ tx = e.touches[0].clientX; }, {passive:true});
+document.addEventListener('touchend', function(e){
+  if (tx === null) return;
+  var dx = e.changedTouches[0].clientX - tx;
+  if (Math.abs(dx) > 60) { if (dx < 0) { next.click(); } else { prev.click(); } }
+  tx = null;
+}, {passive:true});
+show(idx);
+})();
+</script>
+</body>
+</html>

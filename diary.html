@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1280">
+<title>体重维度日历</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;background:#ECE8F4;color:#2B2B33;padding:28px 0 64px}
+.page{width:1280px;margin:0 auto;background:#fff;box-shadow:0 4px 18px rgba(60,40,110,.12)}
+.topbar{background:linear-gradient(135deg,#4E3387 0%,#6C4BB3 60%,#8468C9 100%);color:#fff;padding:30px 44px}
+.topbar h1{font-size:30px;letter-spacing:3px;font-weight:700}
+.topbar .sub{margin-top:10px;font-size:14px;opacity:.88;letter-spacing:.5px;line-height:1.8}
+.body{padding:34px 44px 44px}
+.stats{display:flex;gap:18px}
+.stat{flex:1;border:1px solid #E2DBEF;border-top:4px solid #6C4BB3;border-radius:6px;padding:16px 20px 14px;background:#FBFAFD}
+.stat .label{font-size:13px;color:#7A7488;margin-bottom:6px}
+.stat .num{font-size:28px;font-weight:700;color:#4E3387;line-height:1.1}
+.stat .num small{font-size:14px;font-weight:400;color:#8A84A0}
+.stat .extra{font-size:12px;color:#9892AC;margin-top:7px;line-height:1.6}
+h2{font-size:20px;color:#4E3387;border-left:6px solid #6C4BB3;padding-left:13px;margin:40px 0 16px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:14px;background:#fff}
+th{background:#5B3E96;color:#fff;padding:11px 14px;text-align:left;font-weight:600;letter-spacing:1px;white-space:nowrap}
+td{padding:10px 14px;border-bottom:1px solid #E9E4F2;color:#3A3546;vertical-align:middle}
+tbody tr:nth-child(even) td{background:#F7F5FB}
+tr.hl td{background:#FFF6E3 !important;font-weight:600;border-top:2px solid #E8C979;border-bottom:2px solid #E8C979}
+.tag{display:inline-block;padding:2px 12px;border-radius:12px;font-size:12px;font-weight:600;white-space:nowrap;margin-left:6px}
+.tg-ok{background:#E1F3E8;color:#2E9E5B}
+.tg-warn{background:#FCEBD9;color:#D97925}
+.tg-bad{background:#FAE3E1;color:#C9504C}
+.tg-info{background:#E9E2F7;color:#5B3E96}
+.note{background:#F7F5FB;border-left:4px solid #B9A6DC;padding:12px 18px;font-size:13px;color:#5C5670;margin-top:14px;line-height:2;border-radius:0 6px 6px 0}
+.note b{color:#4E3387}
+.src{font-size:12.5px;color:#8D87A2;line-height:2.1;margin-top:36px;border-top:1px dashed #D8D1E8;padding-top:14px}
+.up{color:#C9504C;font-weight:600}
+.down{color:#2E9E5B;font-weight:600}
+.muted{color:#9A94B0}
+/* ===== 减肥日历（置顶） ===== */
+.wl-box{background:#fff;border:1px solid #E2DBEF;border-radius:14px;padding:24px 28px 20px;box-shadow:0 2px 10px rgba(60,40,110,.05)}
+.wl-top{display:flex;align-items:center;justify-content:center;gap:26px;margin:0 0 6px}
+.wl-top .mlabel{font-size:25px;font-weight:700;color:#4E3387;letter-spacing:2px;min-width:250px;text-align:center}
+.wl-top .mbtn{width:52px;height:52px;border-radius:50%;border:1.5px solid #C9BEE3;background:#fff;color:#6C4BB3;font-size:28px;line-height:1;cursor:pointer;font-family:inherit;user-select:none;transition:background .15s,color .15s,border-color .15s}
+.wl-top .mbtn:hover:not(:disabled){background:#6C4BB3;color:#fff;border-color:#6C4BB3}
+.wl-top .mbtn:disabled{opacity:.25;cursor:default}
+.mhint{font-size:12.5px;color:#A29CBC;text-align:center;margin-bottom:14px}
+.wl-stats{display:flex;gap:16px;margin-bottom:12px}
+.wl-stat{flex:1;background:#EAF2FB;border-radius:10px;padding:13px 22px}
+.wl-stat .l{font-size:13px;color:#5D6B7E}
+.wl-stat .v{font-size:25px;font-weight:700;color:#2F4E75;margin-top:4px}
+.wl-stat .v small{font-size:13px;font-weight:400;color:#7C8CA1;margin-left:2px}
+.wl-stat .s{font-size:12px;color:#8494A8;margin-top:5px}
+.wl-tip{font-size:12.5px;color:#D97925;background:#FDF3E7;border-radius:6px;padding:8px 14px;margin-bottom:18px;line-height:1.8}
+.wl-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.wl-wh{text-align:center;font-size:13px;color:#8A84A0;font-weight:600;padding:2px 0 5px}
+.wl-cell{min-height:84px;border-radius:10px;background:#F7F6FA;padding:9px 11px}
+.wl-cell .d{font-size:12.5px;font-weight:600;color:#9A94B0}
+.wl-cell .w{font-size:19px;font-weight:700;margin-top:9px;color:#3A3546}
+.wl-cell .w small{font-size:12px;font-weight:400;opacity:.75}
+.wl-cell .c{display:inline-block;font-size:11.5px;font-weight:700;margin-top:6px;padding:1px 9px;border-radius:9px;background:rgba(255,255,255,.62)}
+.wl-loss{background:#C9E8C9}.wl-loss .d{color:#3E7A42}.wl-loss .w{color:#1F5B24}.wl-loss .c{color:#1F5B24}
+.wl-g1{background:#CBD2F2}.wl-g1 .d{color:#5560A8}.wl-g1 .w{color:#31408F}.wl-g1 .c{color:#31408F}
+.wl-g2{background:#F8E7A6}.wl-g2 .d{color:#97811E}.wl-g2 .w{color:#6E5A10}.wl-g2 .c{color:#6E5A10}
+.wl-g3{background:#F9D6D2}.wl-g3 .d{color:#A85B52}.wl-g3 .w{color:#93392F}.wl-g3 .c{color:#93392F}
+.wl-g4{background:#F5B3AB}.wl-g4 .d{color:#9C4A3F}.wl-g4 .w{color:#8A2E20}.wl-g4 .c{color:#8A2E20}
+.wl-g5{background:#B93A46}.wl-g5 .d{color:#F2CDD1}.wl-g5 .w{color:#fff}.wl-g5 .c{color:#fff;background:rgba(255,255,255,.2)}
+.wl-flat{background:#ECEBF1}.wl-flat .d{color:#7A7488}.wl-flat .w{color:#5C5670}
+.wl-empty{background:#F1F0F4}
+.wl-today{outline:2.5px solid #5B3E96;outline-offset:2px}
+.wl-today .d::after{content:"今天";font-size:10px;font-weight:700;color:#fff;background:#5B3E96;border-radius:8px;padding:1px 6px;margin-left:6px;vertical-align:1px}
+.wl-legend{margin-top:18px;font-size:12.5px;color:#5C5670}
+.wl-legend .row{display:flex;gap:24px;flex-wrap:wrap;margin-top:9px}
+.wl-legend b{color:#4E3387}
+.wl-legend .sw{display:inline-block;width:13px;height:13px;border-radius:4px;margin-right:6px;vertical-align:-2px;border:1px solid rgba(0,0,0,.06)}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="topbar">
+    <h1>体重维度日历</h1>
+    <div class="sub" id="subLine"></div>
+  </div>
+  <div class="body">
+
+    <h2 style="margin-top:0">一、减肥日历（每日称重）</h2>
+    <div class="wl-box">
+      <div class="wl-top">
+        <button class="mbtn" id="wlPrev" type="button" aria-label="上一月">‹</button>
+        <div class="mlabel" id="wlMonth"></div>
+        <button class="mbtn" id="wlNext" type="button" aria-label="下一月">›</button>
+      </div>
+      <div class="mhint">点击左右箭头（手机可左右滑动）切换月份 ｜ 色块颜色 = 较上次称重变化：绿=降 红=升</div>
+      <div class="wl-stats" id="wlStats"></div>
+      <div class="wl-tip" id="wlTip"></div>
+      <div class="wl-grid" id="wlGrid"></div>
+      <div class="wl-legend">
+        <b>体重图例：</b><span class="muted">色块按「与前一次称重」的变化判定</span>
+        <div class="row">
+          <span><i class="sw" style="background:#C9E8C9"></i>减重 1-5 斤</span>
+          <span><i class="sw" style="background:#CBD2F2"></i>增加 1 斤</span>
+          <span><i class="sw" style="background:#F8E7A6"></i>增加 2 斤</span>
+          <span><i class="sw" style="background:#F9D6D2"></i>增加 3 斤</span>
+        </div>
+        <div class="row">
+          <span><i class="sw" style="background:#F5B3AB"></i>增加 4 斤</span>
+          <span><i class="sw" style="background:#B93A46"></i>增加 5 斤及以上</span>
+          <span><i class="sw" style="background:#ECEBF1"></i>持平（±1 斤内）/ 未称</span>
+        </div>
+      </div>
+      <div class="muted" style="font-size:12px;margin-top:12px" id="wlNote"></div>
+    </div>
+
+    <div class="stats" id="statsRow"></div>
+
+    <h2>二、体测对比（10-21 基线 → 11-30 复测）</h2>
+    <table>
+      <thead>
+        <tr><th style="width:130px">指标</th><th style="width:170px">乐刻App（10-21）</th><th style="width:170px">BC-210 纸质（10-21）</th><th style="width:170px">BC-210 复测（11-30）</th><th>变化 / 说明</th></tr>
+      </thead>
+      <tbody>
+        <tr class="hl"><td>体重</td><td><b>55.4 kg</b></td><td><b>54.4 kg</b></td><td><b>53.9 kg</b></td><td>较App基线 <b>-1.5 kg</b>；日记以App测量（课前2天）为初始值</td></tr>
+        <tr><td>身高</td><td class="muted">—</td><td>155 cm</td><td>155 cm</td><td>与App的BMI反推结果一致</td></tr>
+        <tr><td>BMI</td><td>23.1<span class="tag tg-ok">标准</span></td><td>22.6<span class="tag tg-ok">标准</span></td><td>22.4<span class="tag tg-ok">标准</span></td><td>稳定回落，远离上限 24.0</td></tr>
+        <tr><td>体脂率</td><td>31.4%<span class="tag tg-warn">偏高</span></td><td>32.2%<span class="tag tg-warn">近上限</span></td><td>33.0%<span class="tag tg-warn">临界</span></td><td>仪器读数基本持平（BIA受水合影响大，凌晨测量偏低水分会虚高体脂）；真实减脂看围度：腰 <b>-3 cm</b></td></tr>
+        <tr><td>体脂肪量</td><td>17.4 kg</td><td>17.5 kg<span class="tag tg-bad">超标</span></td><td>17.8 kg<span class="tag tg-bad">超标</span></td><td>读数持平；尚需减 ~4 kg 脂肪</td></tr>
+        <tr><td>骨骼肌量</td><td>20.5 kg<span class="tag tg-ok">标准</span></td><td>19.7 kg<span class="tag tg-ok">正常</span></td><td>19.3 kg<span class="tag tg-warn">近下限</span></td><td>报告判"不发达"→ 12月重点：力量优先、蛋白质吃够，保肌增肌</td></tr>
+        <tr><td>身体水分</td><td>27.8 kg<span class="tag tg-ok">标准</span></td><td>27.0 kg</td><td>26.4 kg</td><td>正常范围 24.3–29.7 kg；凌晨测量水分偏低，连带影响体脂/肌肉读数</td></tr>
+        <tr><td>腰臀比</td><td class="muted">—</td><td>0.85<span class="tag tg-bad">超标</span></td><td>0.83<span class="tag tg-bad">超标</span></td><td><b>改善中</b>（0.85 → 0.83），继续向 0.80 收敛</td></tr>
+        <tr><td>体型判定</td><td>偏胖型</td><td>标准体型（体脂肪超标）</td><td>标准体型（体脂肪超标）</td><td>三份报告结论一致：脂肪超标、肌肉尚可 → 减脂为主、增肌为辅</td></tr>
+        <tr><td>目标体重</td><td class="muted">—</td><td>50.7 kg</td><td>50.6 kg</td><td>最新建议：脂肪 <b>-4.2 kg</b>、肌肉 <b>+0.9 kg</b>（增肌要求较10月提高）</td></tr>
+        <tr><td>基础代谢</td><td class="muted">—</td><td>1167 kcal/日</td><td>1149.8 kcal/日</td><td>报告建议每日摄取 1160 kcal（蛋白质54g / 脂肪40g / 碳水149g）</td></tr>
+        <tr><td>身体总评分</td><td class="muted">—</td><td>68.9 / 100</td><td>68.2 / 100</td><td>扣分仍主要来自脂肪类指标；围度进步尚未体现在评分</td></tr>
+      </tbody>
+    </table>
+    <div class="note">
+      <b>11-30 复测解读：</b>健身房教练已肉眼看出脸变小，腰围实减 3 cm、腰臀比改善——这些是电极测不准的"真减脂"证据；体脂率/骨骼肌的瞬时读数受测量时间（凌晨、水合不足）影响偏悲观，不必被 33% 吓到。<b>12月对策：力量训练提到 3–4 次/周、有氧收敛到 2–3 次、每日蛋白质吃够 54g，按报告方向"减脂 4.2 + 增肌 0.9"推进。</b>
+    </div>
+
+    <h2>三、节段分析与训练重点</h2>
+    <table>
+      <thead>
+        <tr><th style="width:160px">部位</th><th style="width:180px">肌肉 (kg)</th><th style="width:150px">肌肉状态</th><th style="width:180px">脂肪 (kg)</th><th>脂肪状态</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>左上肢</td><td>1.78</td><td><span class="tag tg-ok">标准</span></td><td>1.20</td><td><span class="tag tg-ok">标准</span></td></tr>
+        <tr><td>右上肢</td><td>1.80</td><td><span class="tag tg-ok">标准</span></td><td>1.20</td><td><span class="tag tg-ok">标准</span></td></tr>
+        <tr><td>躯干</td><td>16.70</td><td><span class="tag tg-ok">标准</span></td><td>8.70</td><td><span class="tag tg-warn">偏高</span></td></tr>
+        <tr><td>左下肢</td><td>5.28</td><td><span class="tag tg-warn">偏低</span></td><td>2.60</td><td><span class="tag tg-ok">标准</span></td></tr>
+        <tr><td>右下肢</td><td>5.32</td><td><span class="tag tg-warn">偏低</span></td><td>2.60</td><td><span class="tag tg-ok">标准</span></td></tr>
+      </tbody>
+    </table>
+    <div class="note">
+      <b>训练重点（据 10-21 基线 + 11-30 复测）：</b><br>
+      1. <b>减脂为核心</b>：躯干脂肪偏高、腰臀比超标的结论未变，报告建议共减脂肪 4.2 kg；<br>
+      2. <b>下肢短板已补上</b>：双下肢肌肉 10-21 偏低（5.28 / 5.32 kg）→ 11-30 复测 <b>5.58 / 5.67 kg，双双 +0.3 kg 进入正常带</b>——一个月深蹲/硬拉/髋外展的积累，腿部力量训练初见成效；<br>
+      3. <b>保住肌肉</b>：上肢与躯干肌肉读数回落，报告给出增肌 +0.9 kg 目标，减脂期保证蛋白质摄入（54g/日），力量优先于有氧，避免掉肌肉；<br>
+      4. <b>复测节奏</b>：建议每 2–4 周复测一次体成分，且尽量固定同一时段、运动后休息充分、补水后再测，重点跟踪体脂率与骨骼肌变化。<br>
+      <span class="muted">（10-21 节段数据来源：乐刻App节段分析 + BC-210纸质报告（1.81 / 1.81 / 16.67 / 5.64 / 5.62）；11-30 复测节段肌肉：左臂 1.63 / 右臂 1.65 / 躯干 15.80 / 左腿 5.58 / 右腿 5.67）</span>
+    </div>
+
+    <h2>四、训练记录（健身课 + 自主训练）</h2>
+    <table>
+      <thead>
+        <tr><th style="width:90px">节次</th><th style="width:150px">日期</th><th style="width:90px">星期</th><th style="width:110px">状态</th><th style="width:230px">训练内容</th><th style="width:130px">课后体重 (kg)</th><th>备注 / 身体感受</th></tr>
+      </thead>
+      <tbody id="trainBody"></tbody>
+    </table>
+    <div class="note">训练内容、课后体重、身体感受均可随时补充：上完课把内容发给我，即更新到此表。</div>
+
+    <h2>五、体重追踪</h2>
+    <table>
+      <thead>
+        <tr><th style="width:150px">测量日期</th><th style="width:130px">体重 (kg)</th><th style="width:150px">较初始 (55.4)</th><th style="width:130px">较上次</th><th>备注</th></tr>
+      </thead>
+      <tbody id="weightBody"></tbody>
+    </table>
+    <div class="note">测量建议固定条件（晨起、空腹、同一台秤、同样着装），数据才可比；每次测完把「日期 + 体重」发给我，即在此表追加一行并自动计算变化。</div>
+
+    <h2>六、围度追踪（腰围 · 大腿围 · 手臂围 · 臀围）</h2>
+    <table>
+      <thead>
+        <tr><th style="width:120px">测量日期</th><th style="width:100px">腰围 (cm)</th><th style="width:90px">较上次</th><th style="width:100px">大腿围 (cm)</th><th style="width:90px">较上次</th><th style="width:100px">手臂围 (cm)</th><th style="width:90px">较上次</th><th style="width:90px">臀围 (cm)</th><th style="width:80px">较上次</th><th>备注</th></tr>
+      </thead>
+      <tbody id="measureBody"></tbody>
+    </table>
+    <div class="note"><b>测量规范（保证数据可比）：</b>统一晨起空腹测量，软尺水平贴合、不勒紧，读数精确到 0.5 cm。<br>
+    ① 腰围：肚脐水平绕一周，自然呼气末读数；② 大腿围：大腿最粗处（臀线下缘），固定同一侧腿；③ 手臂围：上臂最粗处，固定同一侧手臂、同一姿势（建议自然下垂放松态）；④ 臀围：臀部最突出处（臀峰）水平绕一周。<br>
+    围度建议每周固定同一天测一次即可，无需每日测；减脂塑形期围度比体重更真实——增肌期体重不动但围度下降，就是真的瘦了。测完把「日期 + 腰围 / 大腿围 / 手臂围 / 臀围」发给我，即在此表追加一行并自动计算变化。</div>
+
+    <div class="src">
+      <b>数据来源：</b>乐刻App《体测报告》截图（2026-10-21 18:37，含基本身体成分与节段分析）；健身房 BC-210《人体成分分析报告》纸质版 ×2（女 / 26岁 / 155 cm：10-21 · 54.4 kg，11-30 · 53.9 kg）；课程日期为本人提供（截至 2026-10-28）；2026 年 11 月起每日体重为本人晨称上报（单位：斤）。<br>
+      <b>初始体重口径：</b>两次基线测量相差 1.0 kg（App 55.4 / 纸质 54.4），本表以 2026-10-21 App 测量（第1次课前2天）为初始值；如需改以纸质报告为初始值，随时调整。<br>
+      <b>更新方式：</b>上完课或测完后，把「日期 + 体重 + 围度（腰围/大腿围/手臂围，有则报）+ 训练内容 + 感受」发给助手，本表自动更新。
+    </div>
+
+  </div>
+</div>
+<script src="data.js"></script>
+<script>
+(function(){
+var D = DIARY_DATA;
+
+/* ===== 工具函数 ===== */
+function pad(n){return n<10?'0'+n:''+n;}
+function parseD(s){var p=s.split('-');return {y:+p[0],m:+p[1],d:+p[2]};}
+function iso(y,m,d){return y+'-'+pad(m)+'-'+pad(d);}
+function md(s){var p=parseD(s);return pad(p.m)+'-'+pad(p.d);}
+var WD=['日','一','二','三','四','五','六'];
+function dow(s){var p=parseD(s);return WD[new Date(p.y,p.m-1,p.d).getDay()];}
+function r1(x){return Math.round(x*10)/10;}
+function r2(x){return Math.round(x*100)/100;}
+function trim1(x){return r1(x).toFixed(1).replace(/\.0$/,'');}
+function fmtJin(x){return trim1(x);}
+function fmtSign1(x){var v=r1(x);return (v>0?'+':v<0?'-':'')+Math.abs(v).toFixed(1).replace(/\.0$/,'');}
+function fmtKg(x){return r2(x).toFixed(2).replace(/0$/,'');}
+function fmtSign2(x){var v=r2(x);return (v>0?'+':v<0?'-':'')+Math.abs(v).toFixed(2).replace(/0$/,'');}
+function fmtNum2(x){return r2(x).toFixed(2).replace(/0$/,'');}
+function kgOf(w){return w.kg!=null?w.kg:r2(w.jin/2);}
+
+/* ===== 页头 ===== */
+document.getElementById('subLine').innerHTML = '建立日期：2026-10-28 ｜ 最近更新：'+D.lastUpdate+' ｜ 初始体重：55.4 kg（2026-10-21 体测）｜ 目标体重：50.7 kg ｜ 训练方向：减脂为主、下肢增肌 ｜ 追踪维度：体重 + 腰围 / 大腿围 / 手臂围';
+
+/* ===== 一、减肥日历（支持月份切换） ===== */
+var t=parseD(D.today), ty=t.y, tm=t.m;
+var jinWs = D.weights.filter(function(w){return w.jin!=null;});
+var cur = jinWs.length?jinWs[jinWs.length-1]:null;
+var fw = jinWs.length?parseD(jinWs[0].date):t;
+var sy=fw.y, sm=fw.m;                      // 数据起始月
+var vy=ty, vm=tm;                          // 当前视图月份
+function mPrev(y,m){return m===1?{y:y-1,m:12}:{y:y,m:m-1};}
+function mNext(y,m){return m===12?{y:y+1,m:1}:{y:y,m:m+1};}
+function mGte(a,b){return a.y>b.y||(a.y===b.y&&a.m>=b.m);}   // a>=b
+function mLte(a,b){return a.y<b.y||(a.y===b.y&&a.m<=b.m);}   // a<=b
+
+function renderWL(){
+  document.getElementById('wlPrev').disabled = mLte({y:vy,m:vm},{y:sy,m:sm});   // 已在最早月 → 禁用左箭头
+  document.getElementById('wlNext').disabled = mGte({y:vy,m:vm},{y:ty,m:tm});   // 已在最新月 → 禁用右箭头
+  document.getElementById('wlMonth').textContent = vy+'年'+vm+'月';
+
+  var mw = jinWs.filter(function(w){var p=parseD(w.date);return p.y===vy&&p.m===vm;});
+  var mEnd = mw.length?mw[mw.length-1]:null;
+
+  var statsHtml='';
+  if (mw.length && mEnd){
+    var start=mw[0];
+    var delta=r1(mEnd.jin-start.jin);
+    var days=mw.length;
+    var vColor = delta>0?'#B93A46':(delta<0?'#2E9E5B':'');
+    var vStyle = vColor?' style="color:'+vColor+'"':'';
+    var word = delta>0?'加了':(delta<0?'减了':'变化');
+    statsHtml =
+      '<div class="wl-stat"><div class="l">月减重数（斤）</div><div class="v"'+vStyle+'>'+fmtSign1(delta)+' <small>斤</small></div>'
+      +'<div class="s">月初 '+fmtJin(start.jin)+' 斤（'+md(start.date)+((vy===ty&&vm===tm&&D.monthStartNote)?'，'+D.monthStartNote:'')+'）→ 月末 '+fmtJin(mEnd.jin)+' 斤（'+md(mEnd.date)+'），本月'+word+' '+trim1(Math.abs(delta))+' 斤（正数=增重，负数=减重）</div></div>'
+      +'<div class="wl-stat"><div class="l">日均减重数（斤）</div><div class="v"'+vStyle+'>'+fmtSign1(delta/days)+' <small>斤/天</small></div>'
+      +'<div class="s">本月体重变化 ÷ 已称重天数（'+days+' 天），随每日上报自动更新</div></div>';
+  } else {
+    statsHtml = '<div class="wl-stat"><div class="l">月减重数（斤）</div><div class="v">—</div><div class="s">本月暂无称重记录</div></div>'
+      +'<div class="wl-stat"><div class="l">日均减重数（斤）</div><div class="v">—</div><div class="s">本月暂无称重记录</div></div>';
+  }
+  document.getElementById('wlStats').innerHTML = statsHtml;
+
+  var wmap={};
+  jinWs.forEach(function(w){wmap[w.date]=w;});
+  var dim=new Date(vy,vm,0).getDate();
+  var firstDow=new Date(vy,vm-1,1).getDay(); // 0=周日，表头从"日"开始
+  var g='<div class="wl-wh">日</div><div class="wl-wh">一</div><div class="wl-wh">二</div><div class="wl-wh">三</div><div class="wl-wh">四</div><div class="wl-wh">五</div><div class="wl-wh">六</div>';
+  for (var k0=0;k0<firstDow;k0++) g+='<div class="wl-cell wl-empty"></div>';
+  for (var d=1;d<=dim;d++){
+    var ds=iso(vy,vm,d);
+    var todayCls = ds===D.today?' wl-today':'';
+    var w=wmap[ds];
+    if (w){
+      var pi = jinWs.indexOf(w)-1;
+      if (pi>=0){
+        var chg=r1(w.jin-jinWs[pi].jin);
+        var cls = chg<0?'wl-loss':(chg===0?'wl-flat':('wl-g'+Math.min(5,Math.max(1,Math.ceil(chg)))));
+        g+='<div class="wl-cell '+cls+todayCls+'"><div class="d">'+d+'</div><div class="w">'+fmtJin(w.jin)+'<small> 斤</small></div><div class="c">'+fmtSign1(chg)+' 斤</div></div>';
+      } else {
+        g+='<div class="wl-cell'+todayCls+'"><div class="d">'+d+'</div><div class="w">'+fmtJin(w.jin)+'<small> 斤</small></div></div>';
+      }
+    } else {
+      g+='<div class="wl-cell'+todayCls+'"><div class="d">'+d+'</div></div>';
+    }
+  }
+  var padN=(7-(firstDow+dim)%7)%7;
+  for (var k1=0;k1<padN;k1++) g+='<div class="wl-cell wl-empty"></div>';
+  document.getElementById('wlGrid').innerHTML = g;
+}
+renderWL();
+
+function goPrev(){var p=mPrev(vy,vm); if(mGte(p,{y:sy,m:sm})){vy=p.y;vm=p.m;renderWL();}}
+function goNext(){var n=mNext(vy,vm); if(mLte(n,{y:ty,m:tm})){vy=n.y;vm=n.m;renderWL();}}
+document.getElementById('wlPrev').addEventListener('click',goPrev);
+document.getElementById('wlNext').addEventListener('click',goNext);
+document.addEventListener('keydown',function(e){
+  if(e.key==='ArrowLeft')goPrev();
+  if(e.key==='ArrowRight')goNext();
+});
+/* 触屏左右滑动切换（减肥日历区域） */
+(function(){
+  var box=document.querySelector('.wl-box'), sx=null;
+  box.addEventListener('touchstart',function(e){sx=e.touches[0].clientX;},{passive:true});
+  box.addEventListener('touchend',function(e){
+    if(sx===null)return;
+    var dx=e.changedTouches[0].clientX-sx;
+    if(dx>40)goPrev(); else if(dx<-40)goNext();
+    sx=null;
+  },{passive:true});
+})();
+
+document.getElementById('wlTip').innerHTML = D.weightTip;
+document.getElementById('wlNote').textContent = D.calNote;
+
+/* ===== 统计卡 ===== */
+var latest=D.weights[D.weights.length-1];
+var latestKg=kgOf(latest);
+var coachCount=D.trainings.filter(function(e){return e.type==='coach';}).length;
+var distExtra = cur
+  ? '最新 '+fmtKg(latestKg)+' kg（'+md(latest.date)+' 晨称 '+fmtJin(cur.jin)+' 斤）<br>较初始 55.4 kg 已降 '+fmtNum2(D.initialKg-latestKg)+' kg'
+  : '最新 '+fmtKg(latestKg)+' kg（2026-10-21 体测）';
+document.getElementById('statsRow').innerHTML =
+  '<div class="stat"><div class="label">初始体重</div><div class="num">55.4 <small>kg</small></div><div class="extra">2026-10-21 乐刻App体测<br>（第1次课前2天）</div></div>'
+ +'<div class="stat"><div class="label">目标体重</div><div class="num">50.7 <small>kg</small></div><div class="extra">BC-210报告建议<br>脂肪 -3.9 kg / 肌肉 +0.2 kg</div></div>'
+ +'<div class="stat"><div class="label">距目标</div><div class="num">'+fmtSign2(D.targetKg-latestKg)+' <small>kg</small></div><div class="extra">'+distExtra+'</div></div>'
+ +'<div class="stat"><div class="label">课程进度</div><div class="num">'+coachCount+' <small>节</small></div><div class="extra">'+D.diaryCoachExtra+'</div></div>';
+
+/* ===== 四、训练记录表 ===== */
+var tb='';
+D.trainings.forEach(function(e){
+  if (e.type!=='coach'&&e.type!=='self') return;
+  var no=e.type==='coach'?('第'+e.no+'节'):'自主';
+  tb+='<tr><td>'+no+'</td><td>'+e.date+'</td><td>周'+dow(e.date)+'</td><td><span class="tag tg-ok">已完成</span></td>'
+    +'<td>'+e.content+(e.detail?'<br><span class="muted">'+e.detail+'</span>':'')+'</td>'
+    +(e.weightAfter?'<td>'+e.weightAfter+'</td>':'<td class="muted">—</td>')
+    +'<td>'+(e.remark||'')+'</td></tr>';
+});
+document.getElementById('trainBody').innerHTML = tb;
+
+/* ===== 五、体重追踪表 ===== */
+function diffTd(v){
+  if (v===0) return '<td><span class="muted">0</span></td>';
+  return '<td><span class="'+(v<0?'down':'up')+'">'+fmtSign2(v)+'</span></td>';
+}
+var wb='';
+D.weights.forEach(function(w,i){
+  var kg=kgOf(w);
+  var vsInit, vsLast;
+  if (i===0){
+    vsInit='<td class="muted">—（初始）</td>';
+    vsLast = w.initialVsLast!=null ? '<td><span class="up">'+w.initialVsLast+'</span></td>' : '<td class="muted">—</td>';
+  } else {
+    vsInit=diffTd(r2(kg-D.initialKg));
+    vsLast=diffTd(r2(kg-kgOf(D.weights[i-1])));
+  }
+  wb+='<tr><td>'+w.date+'</td><td><b>'+fmtKg(kg)+'</b></td>'+vsInit+vsLast+'<td>'+w.note+'</td></tr>';
+});
+wb+='<tr class="hl"><td>目标</td><td>50.7</td><td><span class="down">'+fmtSign2(D.targetKg-D.initialKg)+'</span></td><td class="muted">—</td><td>BC-210报告建议目标体重（脂肪 -3.9 kg / 肌肉 +0.2 kg）</td></tr>';
+document.getElementById('weightBody').innerHTML = wb;
+
+/* ===== 六、围度追踪表（腰/大腿/手臂/臀，缺测项显示 — 不再出 NaN） ===== */
+var mb='';
+D.measures.forEach(function(m,i){
+  function vcell(v){return v==null?'<td class="muted">—</td>':'<td><b>'+trim1(v)+'</b></td>';}
+  function cell(v,pv){
+    if (i===0) return '<td class="muted">—（首测）</td>';
+    if (v==null) return '<td class="muted">—</td>';
+    if (pv==null) return '<td class="muted">—（首测）</td>';
+    var dd=r1(v-pv);
+    if (dd===0) return '<td class="muted">持平</td>';
+    return '<td><span class="'+(dd<0?'down':'up')+'">'+fmtSign1(dd)+'</span></td>';
+  }
+  var p=i>0?D.measures[i-1]:null;
+  mb+='<tr><td>'+m.date+'</td>'
+    +vcell(m.waist)+cell(m.waist,p?p.waist:null)
+    +vcell(m.thigh)+cell(m.thigh,p?p.thigh:null)
+    +vcell(m.arm)+cell(m.arm,p?p.arm:null)
+    +vcell(m.hip)+cell(m.hip,p?p.hip:null)
+    +'<td>'+m.note+'</td></tr>';
+});
+document.getElementById('measureBody').innerHTML = mb;
+})();
+</script>
+</body>
+</html>
